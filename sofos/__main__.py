@@ -16,6 +16,9 @@ def main() -> None:
         "--red", action="store_true",
         help="permitir usar Sofos desde otro aparato del mismo Wi-Fi (p. ej. la app de Android)",
     )
+    parser.add_argument(
+        "--sin-navegador", action="store_true", help="no abrir el navegador al iniciar (arranque automático)",
+    )
     args = parser.parse_args()
 
     clear_view_cache()
@@ -34,7 +37,8 @@ def main() -> None:
         print(f"  Desde otro navegador: http://{ip}:{PORT}/?t={token}")
         if remote.APK_FILE.exists():
             print(f"  Descargar la APK:     http://{ip}:{PORT}/sofos.apk?t={token}")
-    threading.Timer(1.0, webbrowser.open, args=(url,)).start()
+    if not args.sin_navegador:
+        threading.Timer(1.0, webbrowser.open, args=(url,)).start()
     # Sin --red sólo escucha en 127.0.0.1: nadie más en la red puede ver tus fotos/mensajes.
     uvicorn.run("sofos.server:app", host=host, port=PORT, log_level="warning")
 

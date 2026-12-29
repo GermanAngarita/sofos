@@ -103,6 +103,20 @@ por el Wi-Fi de la casa.
 - Si cambias el token (borrando `~/.sofos/remote-token`), vuelve a generar e instalar la APK.
 - Las vistas previas de PDF no se ven dentro de la app (el WebView de Android no trae visor): usa «Descargar».
 
+### Dejar Sofos en otra Mac siempre encendida
+Conserva el token y la firma de la APK, así que la app del celular sigue sirviendo sin reinstalarla.
+
+1. En la Mac actual: `mac/exportar.sh` y pasa `sofos-accesos.tar.gz` por AirDrop.
+2. En la otra Mac, clona Sofos en tu carpeta personal (no en Documentos: macOS la bloquea a lo que
+   arranca solo) y corre `mac/instalar.sh ~/Downloads/sofos-accesos.tar.gz`.
+3. Borra el paquete en las dos Macs: **da acceso a Sofos**.
+
+Desde entonces `sofos --red` arranca al iniciar sesión, se reabre si se cae y evita que la Mac se
+duerma mientras esté enchufada (un portátil con la tapa cerrada sí se duerme). Errores en
+`~/.sofos/sofos.log`. Para actualizar: `git pull && mac/instalar.sh`. Para quitarlo:
+`mac/instalar.sh --quitar`. Usa `--red` en una sola Mac a la vez. El iPhone pide «Confiar» una vez en
+cada Mac nueva.
+
 ### Esta Mac (iMessage)
 Ajustes del Sistema → Privacidad y seguridad → **Acceso total al disco** → activa la app desde la que
 ejecutas Sofos (Terminal, iTerm, VS Code) y reiníciala.
