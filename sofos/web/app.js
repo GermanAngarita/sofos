@@ -798,6 +798,7 @@ $("#captures-open").onclick = () => fetch("/api/captures/open", { method: "POST"
 // ---------- Mensajes ----------
 
 async function loadConversations() {
+  $(".messages-layout").classList.remove("show-thread");
   const list = $("#conversations");
   list.replaceChildren(el("li", "muted", "Cargando…"));
   try {
@@ -829,6 +830,7 @@ async function openConversation(c) {
   $("#thread-title").textContent = c.title;
   const thread = $("#thread");
   thread.replaceChildren(el("div", "muted", "Cargando…"));
+  $(".messages-layout").classList.add("show-thread"); // en el celular: la conversación ocupa la pantalla
   const msgs = await getJSON(api(state.current.key, `/conversations/${encodeURIComponent(c.id)}/messages?limit=500`));
   thread.replaceChildren();
   const isGroup = new Set(msgs.filter((m) => !m.from_me).map((m) => m.sender)).size > 1;
@@ -864,6 +866,26 @@ $("#conv-search").oninput = renderConversations;
 $("#viewer-close").onclick = () => { $("#viewer").hidden = true; $("#viewer-content").replaceChildren(); };
 document.querySelectorAll("#main-tabs button").forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)));
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#viewer-close").click(); });
+
+// Abierto desde otro aparato (modo red, p. ej. la app de Android): lo que abre carpetas en la Mac no aplica.
+document.body.classList.toggle("remote", !["localhost", "127.0.0.1", "::1"].includes(location.hostname));
+const isMobile = () => matchMedia("(max-width: 760px)").matches;
+const closeThread = () => $(".messages-layout").classList.remove("show-thread");
+$("#thread-back").onclick = closeThread;
+$("#fs-pv-close").onclick = () => ($("#fs-preview").hidden = true);
+// Botón «atrás» de Android: la app pregunta aquí antes de cerrarse. true = ya lo manejamos.
+window.sofosBack = () => {
+  if (!$("#viewer").hidden) { $("#viewer-close").click(); return true; }
+  if (document.fullscreenElement) { document.exitFullscreen(); return true; }
+  if (!isMobile() || !state.current) return false;
+  if (state.tab === "messages" && $(".messages-layout").classList.contains("show-thread")) { closeThread(); return true; }
+  if (state.tab === "files" && !$("#fs-preview").hidden) { $("#fs-preview").hidden = true; return true; }
+  if (state.tab === "files" && state.fs.path !== "/" && state.fs.path !== "/Documents") {
+    openFolder(state.fs.path.replace(/\/[^/]+$/, "") || "/");
+    return true;
+  }
+  return false;
+};
 
 loadDevices();
 setInterval(loadDevices, 5000); // detecta cuando conectas/desconectas el cable

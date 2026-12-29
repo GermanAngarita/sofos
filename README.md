@@ -83,6 +83,26 @@ Lo que se copia del teléfono se guarda en `~/.sofos/` (puedes cambiarlo con `SO
 Algunos fabricantes no dejan leer los SMS por `adb`. En ese caso el plan es una app compañera
 pequeña en el teléfono que exponga los SMS por `adb forward` (pendiente).
 
+### Usar Sofos desde el celular Android (app)
+La Mac sigue haciendo el trabajo (el iPhone va conectado a ella); el Android sólo muestra la interfaz
+por el Wi-Fi de la casa.
+
+1. En la Mac: `.venv/bin/sofos --red`. Escucha en la red local, pero cualquier aparato que no sea la
+   Mac necesita un token secreto (`~/.sofos/remote-token`). La primera vez macOS puede preguntar si
+   permites conexiones entrantes: **Permitir**.
+2. Genera la APK: `android/build.sh` (usa el SDK de Android y el JDK; no necesita Gradle). La APK
+   (`~/.sofos/android/sofos.apk`) lleva el token incorporado: en el celular no hay nada que escribir.
+   **No la compartas**: quien la tenga y esté en tu Wi-Fi puede ver lo de Sofos.
+3. Instálala: con el celular por cable y «Depuración USB», `android/build.sh` la instala sola; si no,
+   abre en el navegador del celular el enlace «Descargar la APK» que imprime `sofos --red`
+   (Android pedirá permitir «instalar apps desconocidas» para el navegador).
+4. Abre **Sofos** en el celular: encuentra la Mac sola por Bonjour (o por la última IP que funcionó).
+
+- «Descargar» en el visor o en Archivos guarda el archivo en Descargas del celular; «Guardar en la Mac»
+  sigue guardando en la Mac.
+- Si cambias el token (borrando `~/.sofos/remote-token`), vuelve a generar e instalar la APK.
+- Las vistas previas de PDF no se ven dentro de la app (el WebView de Android no trae visor): usa «Descargar».
+
 ### Esta Mac (iMessage)
 Ajustes del Sistema → Privacidad y seguridad → **Acceso total al disco** → activa la app desde la que
 ejecutas Sofos (Terminal, iTerm, VS Code) y reiníciala.

@@ -10,7 +10,8 @@ from fastapi import Body, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from sofos import explore, photos, saved
+from sofos import explore, photos, remote, saved
+from sofos import config
 from sofos.config import CAPTURES_DIR
 
 CAPTURE_EXTENSIONS = {".jpg", ".jpeg", ".png"}
@@ -21,7 +22,7 @@ from sofos.screen import ScreenManager
 WEB_DIR = Path(__file__).parent / "web"
 
 
-def create_app(manager: DeviceManager | None = None) -> FastAPI:
+def create_app(manager: DeviceManager | None = None, remote_token: str | None = None) -> FastAPI:
     mgr = manager or DeviceManager()
     screens = ScreenManager()
 
@@ -32,6 +33,9 @@ def create_app(manager: DeviceManager | None = None) -> FastAPI:
 
     app = FastAPI(title="Sofos", lifespan=lifespan)
     app.state.manager = mgr
+    if remote_token:
+        # Modo red: quien no sea esta Mac necesita el token (ver sofos/remote.py).
+        app.add_middleware(remote.TokenMiddleware, secret=remote_token)
 
     @app.exception_handler(DeviceError)
     async def device_error(_request, exc: DeviceError):
@@ -290,8 +294,31 @@ def create_app(manager: DeviceManager | None = None) -> FastAPI:
         adapter, device_id = mgr.resolve(key)
         return [asdict(m) for m in await adapter.messages(device_id, conversation_id, limit, before)]
 
+    # ---------- Uso desde otro aparato (modo red) ----------
+
+    @app.get("/api/remote")
+    async def remote_info():
+        ip = remote.lan_ip() if remote_token else None
+        return {
+            "enabled": bool(remote_token),
+            "url": f"http://{ip}:{config.PORT}/?t={remote_token}" if ip else None,
+            "apk": remote.APK_FILE.exists(),
+        }
+
+    @app.get("/api/remote/ping")
+    async def remote_ping():
+        return {"sofos": True}
+
+    @app.get("/sofos.apk")
+    async def apk():
+        if not remote.APK_FILE.exists():
+            raise HTTPException(404, "Aún no se ha generado la APK (android/build.sh)")
+        return FileResponse(
+            remote.APK_FILE, media_type="application/vnd.android.package-archive", filename="sofos.apk"
+        )
+
     app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")
     return app
 
 
-app = create_app()
+app = create_app(remote_token=remote.token() if remote.enabled() else None)

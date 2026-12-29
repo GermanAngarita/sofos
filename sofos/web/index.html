@@ -15,7 +15,7 @@
   </aside>
 
   <main id="main">
-    <div id="empty" class="empty">Elige un dispositivo a la izquierda.</div>
+    <div id="empty" class="empty">Elige un dispositivo <span class="desktop-only">a la izquierda</span><span class="mobile-only">arriba</span>.</div>
 
     <section id="device-view" hidden>
       <header class="toolbar">
@@ -53,7 +53,7 @@
           <span id="progress-text"></span>
           <button id="open-result" hidden>Abrir carpeta</button>
         </div>
-        <p id="photo-hint" class="hint-line muted">Clic para elegir · Shift+clic elige un rango · doble clic para ver en grande · ✓ = ya está en sofos/descargas</p>
+        <p id="photo-hint" class="hint-line muted"><span class="desktop-only">Clic para elegir · Shift+clic elige un rango · doble clic para ver en grande</span><span class="mobile-only">Toca para elegir · toca dos veces para ver en grande</span> · ✓ = ya está en sofos/descargas</p>
         <div id="gallery"></div>
       </div>
 
@@ -77,6 +77,7 @@
             <header>
               <div><strong id="fs-pv-name"></strong><div id="fs-pv-meta" class="muted"></div></div>
               <a id="fs-pv-download" class="button">Descargar</a>
+              <button id="fs-pv-close" class="mobile-only" aria-label="Cerrar">✕</button>
             </header>
             <div id="fs-pv-body" class="fs-pv-body"></div>
           </section>
@@ -123,7 +124,10 @@
             <ul id="conversations"></ul>
           </div>
           <div class="thread-pane">
-            <div id="thread-title" class="thread-title muted">Elige una conversación</div>
+            <div class="thread-head">
+              <button id="thread-back" class="mobile-only" aria-label="Volver">‹</button>
+              <div id="thread-title" class="thread-title muted">Elige una conversación</div>
+            </div>
             <div id="thread" class="thread"></div>
           </div>
         </div>
